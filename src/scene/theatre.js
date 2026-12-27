@@ -70,31 +70,36 @@ export async function initTheatre(rigs, domRefs, { isMobile = false, reducedMoti
   };
 
   function applyRigTransforms(timeSec = 0) {
-    const mobileScale = live.mobile ? 0.62 : 1.0;
-    const mobileOffsetX = live.mobile ? -1.45 : 0;
-    const mobileOffsetY = live.mobile ? 0.95 : 0;
+    const mobileScale = live.mobile ? 0.48 : 1.0;
     const introEase = 1 - Math.pow(1 - live.introProgress, 3);
     const introLift = (1 - introEase) * -0.55;
     const introSpin = (1 - introEase) * -0.45;
     const idleFloat = reducedMotion ? 0 : Math.sin(timeSec * 0.9) * 0.075;
     const idleTilt = reducedMotion ? 0 : Math.cos(timeSec * 0.65) * 0.025;
 
+    // On narrow portrait mobile viewports, keep camera centered and sculpture inside the frustum
+    const camX = live.mobile ? live.camX * 0.15 : live.camX;
+    const camY = live.mobile ? 0.15 + live.camY * 0.15 : live.camY;
+    const camZ = live.camZ + (live.mobile ? 2.2 : 0);
+
     // Camera with damped pointer parallax
     rigs.camera.position.set(
-      live.camX + live.pointerX * 0.42,
-      live.camY - live.pointerY * 0.28,
-      live.camZ + (live.mobile ? 1.8 : 0)
+      camX + live.pointerX * 0.42,
+      camY - live.pointerY * 0.28,
+      camZ
     );
     rigs.cameraTarget.set(
-      live.targetX * (live.mobile ? 0.2 : 1) + live.pointerX * 0.12,
-      live.mobile ? 0.35 : 0.0,
+      live.targetX * (live.mobile ? 0.05 : 1) + live.pointerX * 0.12,
+      0.0,
       0
     );
 
     // Sculpture group
+    const scX = live.mobile ? live.scX * 0.14 : live.scX;
+    const scY = live.mobile ? 0.2 + live.scY * 0.25 : live.scY;
     rigs.sculptureGroup.position.set(
-      live.scX + mobileOffsetX,
-      live.scY + mobileOffsetY + idleFloat + introLift,
+      scX,
+      scY + idleFloat + introLift,
       0
     );
     rigs.sculptureGroup.rotation.set(

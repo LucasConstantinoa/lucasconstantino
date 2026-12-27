@@ -749,6 +749,9 @@ dialog p {
 }
 
 @media (max-width: 700px) {
+  #scene-canvas.is-ready {
+    opacity: 0.2;
+  }
   .header {
     padding-block: var(--space-4);
   }
